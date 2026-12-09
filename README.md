@@ -1,2 +1,2 @@
-# youtube-conversational-analytics
-Asistente de analítica conversacional integrado en un dashboard existente de YouTube en Looker Studio. Caso práctico UNIR MERITIA.
+# YouTube Conversational Analytics — UNIR MERITIA
+Despliega app.py desde main en Streamlit Community Cloud. Sube el CSV original de Views dynamics sin formato. El modo de demostración no requiere API. Para Gemini abre la aplicación directamente, usa tu propia clave y un ID habilitado. No configures una clave compartida en una aplicación pública. Inserta la URL pública con ?embed=true en Data Studio para probar el modo de demostración. No hay sincronización automática de datos ni filtros. No publiques datos sin autorización. El archivo CSV no se distribuye en este paquete.
