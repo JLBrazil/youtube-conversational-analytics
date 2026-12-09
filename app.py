@@ -32,11 +32,40 @@ else:
     q=st.chat_input('Pregunta a tus datos'); submit=bool(q and key and model)
     if q and not submit: st.warning('Introduce una clave y modelo.')
     if submit:
+        etapa = 'Importación del SDK de Gemini'
         try:
             from ai_agent import plan
+            etapa = 'Solicitud a Gemini y lectura del JSON'
             p=plan(key,model,q,st.session_state.previous,list(d.tipo.unique()))
         except Exception as e:
-            st.error('No se completó la consulta: '+type(e).__name__); submit=False
+            st.error('No se completó la consulta: '+type(e).__name__)
+            st.write('Etapa: '+etapa)
+            actual=e
+            vistos=set()
+            for _ in range(5):
+                if actual is None or id(actual) in vistos: break
+                vistos.add(id(actual))
+                codigo=getattr(actual,'code',None) or getattr(actual,'status_code',None)
+                respuesta=getattr(actual,'response',None)
+                if codigo is None and respuesta is not None:
+                    codigo=getattr(respuesta,'status_code',None)
+                if isinstance(codigo,int) and 100 <= codigo <= 599:
+                    st.write(f'HTTP: {codigo}')
+                st.write('Tipo de excepción: '+type(actual).__name__)
+                mensaje=str(actual).lower()
+                for patron,etiqueta in [
+                    ('event loop','Problema de bucle de eventos'),
+                    ('api key','Referencia a credencial API'),
+                    ('quota','Referencia a cuota'),
+                    ('timeout','Tiempo de espera agotado'),
+                    ('unavailable','Servicio no disponible'),
+                    ('closed','Recurso cerrado'),
+                    ('json','Referencia al formato JSON'),
+                    ('no module named','Dependencia ausente')]:
+                    if patron in mensaje: st.write('Indicio: '+etiqueta)
+                actual=actual.__cause__ or actual.__context__
+            st.caption('Diagnóstico sin mensajes originales, claves ni trazas completas.')
+            submit=False
 if submit:
     try:
         if 'error' in p: st.warning('Consulta fuera del alcance de los datos disponibles.')
